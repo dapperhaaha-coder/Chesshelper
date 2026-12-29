@@ -72,7 +72,7 @@ if (!nnueFile.exists()) {
 android {
     namespace = "com.chesshelper.overlay"
     compileSdk = 34
-    ndkVersion = "27.2.12479018"
+    ndkVersion = "27.2.12479018" // keep in step with requiredNdk below
 
     defaultConfig {
         applicationId = "com.chesshelper.overlay"
@@ -127,7 +127,9 @@ val hostTag = when {
     else -> "linux-x86_64"
 }
 val clangName = if (osName.startsWith("windows")) "clang++.exe" else "clang++"
-val ndkDir = androidComponents.sdkComponents.ndkDirectory
+// AGP's ndkDirectory provider is empty without an externalNativeBuild, so use the SDK's side-by-side folder.
+val sdkDir = androidComponents.sdkComponents.sdkDirectory
+val requiredNdk = "27.2.12479018"
 
 val engineTasks = engines.map { engine ->
     tasks.register<Exec>("compile_${engine.name}_${engine.abi}") {
@@ -142,7 +144,8 @@ val engineTasks = engines.map { engine ->
         workingDir = sourceRoot
         doFirst {
             output.parentFile.mkdirs()
-            val clang = ndkDir.get().asFile.resolve("toolchains/llvm/prebuilt/$hostTag/bin/$clangName")
+            val clang = sdkDir.get().asFile.resolve("ndk/$requiredNdk/toolchains/llvm/prebuilt/$hostTag/bin/$clangName")
+            if (!clang.exists()) throw GradleException("Install NDK $requiredNdk in the SDK Manager (missing $clang)")
             val files = sources.files.map { it.relativeTo(sourceRoot).invariantSeparatorsPath }.sorted()
             commandLine(
                 listOf(clang.absolutePath, "--target=${engine.target}", "-std=c++17", "-O3",
