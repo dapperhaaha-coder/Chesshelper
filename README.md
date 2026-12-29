@@ -31,11 +31,14 @@ Open **Actions > Build APK**, wait for it to finish, and download the `ChessHelp
 4. Tap **Open test board** and make some moves: arrows follow each position.
 5. Tap the bubble for the panel. Drag the title bar to move it and the lower-right corner to resize it.
 
-Panel: **Start / Stop** analysis, **Close** the helper, **Flip** the board side, **Align** the arrows,
+Panel: **Start / Stop** analysis, **Close** the helper, **Flip** your colour (the arrow shows only on your turn), **Align** the arrows,
 **Paste FEN**, and a **depth limit** slider (1-30). Scores are from White's view: `+` favours White.
 
 For a game that does not report its board position, tap **Align**, drag the blue grid over the board,
 resize it from the lower-right corner, then tap **Done**. Portrait and landscape are saved separately.
+
+The helper cannot see moves made on screen: the arrow updates only when your game sends a new FEN
+(see below), or when you paste one.
 
 ## Connect your chess game
 

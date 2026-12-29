@@ -177,10 +177,19 @@ class OverlayService : Service() {
         panel?.let {
             it.evaluation.text = latestEval
             it.status.text = latestStatus
-            it.bestMove.text = latestBest
+            it.bestMove.text =
+                if (isMyTurn() || latestBest.isEmpty()) latestBest else "Opponent to move, no arrow"
             it.line.text = latestLine
         }
-        arrows?.show(pvMoves, prefs.blackAtBottom)
+        showArrows()
+    }
+
+    /** "My" side is the one at the bottom of the board; Flip changes it. */
+    private fun isMyTurn(): Boolean = position?.let { it.whiteToMove != prefs.blackAtBottom } ?: false
+
+    /** Only my own best move is drawn, never the opponent's. */
+    private fun showArrows() {
+        arrows?.show(if (isMyTurn()) pvMoves.take(1) else emptyList(), prefs.blackAtBottom)
     }
 
     private fun clearResults(status: String) {
@@ -240,7 +249,7 @@ class OverlayService : Service() {
             updateArrowWindow()
         }
         intent.getStringExtra(FenContract.EXTRA_FEN)?.let { setPosition(it) }
-        arrows?.show(pvMoves, prefs.blackAtBottom)
+        showArrows()
     }
 
     // ---- Board window ----
@@ -392,7 +401,7 @@ class OverlayService : Service() {
         next.onFlip = {
             prefs.blackAtBottom = !prefs.blackAtBottom
             render()
-            Toast.makeText(this, if (prefs.blackAtBottom) "Black at bottom" else "White at bottom", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, if (prefs.blackAtBottom) "You play Black" else "You play White", Toast.LENGTH_SHORT).show()
         }
         next.onAlign = { startCalibration() }
         next.onPaste = { paste(next, params) }
